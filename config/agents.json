@@ -1,0 +1,150 @@
+{
+  "suppressions": [
+    {
+      "id": "hide-user-claude-marketing-skills",
+      "reason": "Example policy: hide high-volume user Claude marketing skills from default views.",
+      "agents": ["claude"],
+      "patterns": ["skill"],
+      "source_prefixes": ["/home/sealessland/.claude/skills/marketing"],
+      "enabled": true
+    },
+    {
+      "id": "hide-injected-codegraph",
+      "reason": "Mask CodeGraph prompt injection from default manager and gateway views.",
+      "ids": ["injected-codegraph"],
+      "enabled": true
+    }
+  ],
+  "suppression_profiles": [
+    {
+      "id": "native",
+      "description": "Mask every auto-discovered non-native overlay from default manager and gateway views.",
+      "suppressions": [
+        {
+          "id": "native-hide-injected-overlays",
+          "reason": "Native profile: hide all auto-discovered injected overlays.",
+          "discoveries": ["injected"],
+          "enabled": true
+        }
+      ]
+    }
+  ],
+  "runtime_masks": [
+    {
+      "agent": "claude",
+      "command": ["claude", "--bare"],
+      "masks": ["auto-memory", "hooks", "plugins", "mcp-auto-discovery", "claude-md-auto-discovery", "skills-auto-discovery"],
+      "notes": "Verified here: default Claude saw CodeGraph startup context, --bare did not.",
+      "verified": true
+    },
+    {
+      "agent": "kimi",
+      "command": ["kimi", "--skills-dir", "<empty-dir>"],
+      "masks": ["skills-auto-discovery"],
+      "notes": "Portable partial mask based on Kimi CLI help; config and MCP masking may need an isolated home/config.",
+      "verified": false
+    },
+    {
+      "agent": "opencode",
+      "command": ["opencode", "--pure"],
+      "masks": ["external-plugins"],
+      "notes": "Portable partial mask based on OpenCode CLI help.",
+      "verified": false
+    },
+    {
+      "agent": "codex",
+      "command": ["CODEX_HOME=<empty-dir>", "codex"],
+      "masks": ["user-config", "user-prompts", "user-skills", "user-rules"],
+      "notes": "Portable isolation recipe; use an empty temporary CODEX_HOME to avoid user-level overlays.",
+      "verified": false
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "openspec-propose",
+      "kind": "skill",
+      "title": "OpenSpec Propose",
+      "source": ".codex/skills/openspec-propose/SKILL.md",
+      "manager": "project-skill",
+      "tags": ["planning", "spec", "proposal"],
+      "enabled": true,
+      "notes": "Project-local OpenSpec proposal skill.",
+      "provenance": {
+        "source_type": "file",
+        "path": ".codex/skills/openspec-propose/SKILL.md",
+        "owner": "project",
+        "origin": "project-local-skill",
+        "detail": "Loaded from repository-local Codex skill tree."
+      },
+      "gateway": {
+        "mode": "direct"
+      },
+      "discovery": {
+        "kind": "static"
+      },
+      "integrations": []
+    },
+    {
+      "id": "openspec-explore-prompt",
+      "kind": "prompt",
+      "title": "OpenSpec Explore Prompt",
+      "source": ".kimi/skills/openspec-explore/SKILL.md",
+      "manager": "injected",
+      "tags": ["exploration", "prompt", "analysis"],
+      "enabled": true,
+      "notes": "Prompt-injected capability surfaced through local skill content.",
+      "provenance": {
+        "source_type": "file",
+        "path": ".kimi/skills/openspec-explore/SKILL.md",
+        "owner": "project",
+        "injected_by": "kimi",
+        "origin": "prompt-injection",
+        "detail": "Mirrors a prompt-side injected agent behavior source."
+      },
+      "gateway": {
+        "mode": "proxy",
+        "entrypoint": "python3 -m agent_probe.cli show openspec-explore-prompt",
+        "args": [],
+        "optional": false
+      },
+      "discovery": {
+        "kind": "static"
+      },
+      "integrations": []
+    },
+    {
+      "id": "openspec-bootstrap",
+      "kind": "integration",
+      "title": "OpenSpec Bootstrap",
+      "source": "openspec/config.yaml",
+      "manager": "integration",
+      "tags": ["bootstrap", "openspec", "init"],
+      "enabled": true,
+      "notes": "Optional OpenSpec project bootstrap workflow managed by agent-probe.",
+      "provenance": {
+        "source_type": "config",
+        "path": "openspec/config.yaml",
+        "owner": "project",
+        "origin": "optional-integration",
+        "detail": "Treats OpenSpec project setup as a managed integration capability."
+      },
+      "gateway": {
+        "mode": "optional",
+        "entrypoint": "openspec init",
+        "args": [],
+        "optional": true
+      },
+      "discovery": {
+        "kind": "static"
+      },
+      "integrations": [
+        {
+          "kind": "bootstrap",
+          "trigger": "project-init",
+          "entrypoint": "openspec init",
+          "args": []
+        }
+      ]
+    }
+  ]
+}
